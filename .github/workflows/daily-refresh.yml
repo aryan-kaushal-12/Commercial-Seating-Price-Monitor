@@ -22,10 +22,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra dev
 
+      - name: Install Chromium for browser fallback
+        run: uv run playwright install chromium
+
       - name: Run pipeline
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SOURCE_NAME: global_industrial
           CATEGORY_URLS_RAW: ${{ vars.CATEGORY_URLS_RAW }}
-          ALLOW_PARTIAL_CATEGORY_PREVIEWS: "false"
+          ALLOW_PARTIAL_CATEGORY_PREVIEWS: "true"
+          FETCH_STRATEGY: auto
         run: uv run python -m app.pipeline.cli

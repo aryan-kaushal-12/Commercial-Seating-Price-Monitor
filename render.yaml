@@ -1,0 +1,26 @@
+services:
+  - name: commercial-seating-price-monitor
+    type: web
+    runtime: docker
+    plan: free
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_NAME
+        value: Commercial Seating Price Monitor
+      - key: ENVIRONMENT
+        value: production
+      - key: SOURCE_NAME
+        value: global_industrial
+      - key: CATEGORY_URLS_RAW
+        value: https://www.globalindustrial.com/c/office/seating/task_desk_chairs_1/special_purpose_chairs/cleanroom_chairs
+      - key: AUTO_CREATE_TABLES
+        value: "true"
+      - key: ALLOW_PARTIAL_CATEGORY_PREVIEWS
+        value: "true"
+      - key: FETCH_STRATEGY
+        value: http

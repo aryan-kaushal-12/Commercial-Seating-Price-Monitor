@@ -4,6 +4,43 @@ Commercial Seating Price Monitor is a lightweight B2B price-monitoring pipeline 
 
 This repository is intentionally scoped for an assignment-style build: one supplier, a focused product domain, historical price tracking, and a dashboard that highlights procurement, pricing, and supply-risk signals.
 
+## Problem Being Solved
+
+Procurement and operations teams often need answers to questions like:
+
+- Which products dropped in price recently?
+- Which items are in stock versus delayed?
+- Which categories carry the highest supply risk?
+- Where are the best short-term savings opportunities?
+
+Without a monitoring layer, teams usually answer those questions manually by revisiting supplier websites, copying prices into spreadsheets, and losing historical context between checks.
+
+This project solves that by:
+
+- collecting supplier catalog data automatically
+- keeping both raw and cleaned records for traceability
+- storing historical price snapshots for change tracking
+- surfacing business-facing insights through a dashboard a non-technical user could actually use
+
+## Business Interface
+
+The primary business-facing interface is the FastAPI dashboard at `/`.
+
+It is designed for a realistic business user such as a procurement analyst, sourcing lead, or operations manager. The dashboard highlights:
+
+- savings opportunity
+- stock coverage
+- lead-time exposure
+- category benchmarks
+- product-level pricing and availability
+
+The project also exposes supporting API endpoints:
+
+- `GET /api/products`
+- `GET /api/price-drops`
+- `GET /api/pipeline-runs`
+- `GET /health`
+
 ## What the Project Does
 
 - Scrapes commercial seating category pages from Global Industrial
@@ -48,7 +85,7 @@ Optional but recommended for local scraping:
 
 - Microsoft Edge or another Chromium-based browser if the supplier returns `403`
 
-## Quick Start
+## Steps To Run The Project Locally
 
 The simplest local path is:
 
@@ -146,6 +183,21 @@ Open the dashboard at:
 ```text
 http://localhost:8000
 ```
+
+## Required Environment Variables
+
+At minimum, configure these before running the project:
+
+- `DATABASE_URL`
+- `CATEGORY_URLS_RAW`
+- `ALLOW_PARTIAL_CATEGORY_PREVIEWS`
+- `FETCH_STRATEGY`
+
+For local browser fallback, you may also need:
+
+- `BROWSER_EXECUTABLE_PATH`
+- `PLAYWRIGHT_HEADLESS`
+- `PLAYWRIGHT_WAIT_AFTER_LOAD_MS`
 
 ## Environment Variables
 
@@ -267,6 +319,30 @@ uv run --cache-dir .uv-cache python -m app.pipeline.cli
 ### 5. Latest price change is `N/A`
 
 That is expected on the first successful run. Price deltas need at least two snapshots for comparison.
+
+## Deployment
+
+This repository is prepared for deployment with Render using the included [render.yaml](</C:/Users/ARYAN/Documents/New project/render.yaml>).
+
+Recommended deployment model:
+
+- Render for the web dashboard
+- Neon for Postgres
+- GitHub Actions for scheduled pipeline refreshes
+
+Files related to deployment:
+
+- [render.yaml](</C:/Users/ARYAN/Documents/New project/render.yaml>) for Render service configuration
+- [Dockerfile](</C:/Users/ARYAN/Documents/New project/Dockerfile>) for containerized app startup
+- [.github/workflows/daily-refresh.yml](</C:/Users/ARYAN/Documents/New project/.github/workflows/daily-refresh.yml>) for scheduled data refreshes
+
+For deployment, the main interface to expose is:
+
+- `/` for the business-facing dashboard
+
+And the main operational endpoint is:
+
+- `/health`
 
 ## Running Tests
 
