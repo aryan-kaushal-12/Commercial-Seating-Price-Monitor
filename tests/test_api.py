@@ -104,6 +104,7 @@ def test_api_endpoints_return_live_database_content() -> None:
     dashboard = client.get("/")
     assert dashboard.status_code == 200
     assert "Commercial Seating Price Monitor" in dashboard.text
+    assert "IST" in dashboard.text
     assert "Brand Mix" in dashboard.text
     assert "Executive Brief" in dashboard.text
     assert "Category Benchmark Table" in dashboard.text

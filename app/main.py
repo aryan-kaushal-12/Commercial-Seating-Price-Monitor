@@ -33,6 +33,7 @@ from app.repository import (
     list_top_priced_products,
 )
 from app.schemas import HealthOut, PipelineRunOut, PriceDropOut, ProductListOut, ProductOut
+from app.time import format_display_time
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -44,6 +45,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     database = Database(settings.database_url)
     if settings.auto_create_tables:
         database.create_all()
+
+    templates.env.filters["format_local_dt"] = (
+        lambda value: format_display_time(value, settings.display_timezone)
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):

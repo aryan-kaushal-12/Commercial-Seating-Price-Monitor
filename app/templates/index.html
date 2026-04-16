@@ -68,7 +68,7 @@
         <span class="summary-label">Latest Run Time</span>
         <strong>
           {% if summary.latest_run %}
-            {{ summary.latest_run.started_at.strftime("%Y-%m-%d %H:%M UTC") }}
+            {{ summary.latest_run.started_at|format_local_dt }}
           {% else %}
             N/A
           {% endif %}
@@ -383,7 +383,7 @@
             <li>
               <span class="run-status {{ run.status }}">{{ run.status|upper }}</span>
               <span>{{ run.records_seen }} records</span>
-              <span>{{ run.started_at.strftime("%Y-%m-%d %H:%M UTC") }}</span>
+              <span>{{ run.started_at|format_local_dt }}</span>
             </li>
           {% else %}
             <li class="empty-state">No pipeline runs have been recorded yet.</li>

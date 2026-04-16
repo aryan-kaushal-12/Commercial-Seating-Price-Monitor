@@ -205,6 +205,7 @@ For local browser fallback, you may also need:
 | --- | --- |
 | `APP_NAME` | Dashboard title |
 | `ENVIRONMENT` | Environment label, default `development` |
+| `DISPLAY_TIMEZONE` | User-facing dashboard timezone, default `Asia/Kolkata` |
 | `DATABASE_URL` | Postgres connection string |
 | `SOURCE_NAME` | Supplier identifier stored in warehouse tables |
 | `CATEGORY_URLS_RAW` | Comma-separated category URLs to scrape |
@@ -224,6 +225,7 @@ For local browser fallback, you may also need:
 For the current supplier behavior, these settings are the most practical:
 
 ```env
+DISPLAY_TIMEZONE=Asia/Kolkata
 ALLOW_PARTIAL_CATEGORY_PREVIEWS=true
 FETCH_STRATEGY=auto
 ```

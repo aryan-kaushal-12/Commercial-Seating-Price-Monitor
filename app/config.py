@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Commercial Seating Price Monitor"
     environment: str = "development"
+    display_timezone: str = "Asia/Kolkata"
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/seating_monitor"
     source_name: str = "global_industrial"
     category_urls_raw: str = ",".join(DEFAULT_CATEGORY_URLS)
