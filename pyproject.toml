@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "commercial-seating-price-monitor"
+version = "0.1.0"
+description = "B2B commercial seating price monitoring pipeline and dashboard"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "beautifulsoup4>=4.12.3",
+  "fastapi>=0.115.0",
+  "httpx>=0.28.0",
+  "jinja2>=3.1.4",
+  "playwright>=1.52.0",
+  "psycopg[binary]>=3.2.3",
+  "pydantic-settings>=2.6.1",
+  "sqlalchemy>=2.0.36",
+  "tenacity>=9.0.0",
+  "uvicorn[standard]>=0.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"

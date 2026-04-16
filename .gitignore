@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.test-workdir/
+.uv-cache/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+.env
+*.pyc
+*.pyo
+*.pyd
+local.db
+dist/
+build/

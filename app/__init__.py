@@ -1,0 +1,1 @@
+"""Commercial seating price monitor."""

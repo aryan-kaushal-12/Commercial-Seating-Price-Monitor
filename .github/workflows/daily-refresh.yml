@@ -1,0 +1,31 @@
+name: Daily Price Refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run pipeline
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SOURCE_NAME: global_industrial
+          CATEGORY_URLS_RAW: ${{ vars.CATEGORY_URLS_RAW }}
+          ALLOW_PARTIAL_CATEGORY_PREVIEWS: "false"
+        run: uv run python -m app.pipeline.cli

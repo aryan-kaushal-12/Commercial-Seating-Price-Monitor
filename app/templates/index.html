@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ settings.app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">B2B Procurement Intelligence</p>
+        <h1>{{ settings.app_name }}</h1>
+        <p class="lede">
+          Track live commercial seating prices, availability changes, and pipeline health from a dynamic supplier feed.
+        </p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-card">
+          <span class="meta-label">Source</span>
+          <strong>Global Industrial</strong>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Tracked Categories</span>
+          <strong>{{ summary.tracked_categories }}</strong>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Preview Policy</span>
+          <strong>{{ "Allowed" if settings.allow_partial_category_previews else "Strict" }}</strong>
+        </div>
+      </div>
+    </header>
+
+    <nav class="dashboard-nav">
+      <a href="#overview">Overview</a>
+      <a href="#risk">Risk</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#catalog">Catalog</a>
+    </nav>
+
+    <section id="overview" class="section-intro">
+      <p class="section-kicker">Overview</p>
+      <h2>Executive Procurement Snapshot</h2>
+      <p>The most important operational and commercial signals from the current supplier feed.</p>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span class="summary-label">Tracked Products</span>
+        <strong>{{ summary.total_products }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Recent Price Drops</span>
+        <strong>{{ summary.recent_price_drops }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Latest Run Status</span>
+        <strong>
+          {% if summary.latest_run %}
+            {{ summary.latest_run.status|upper }}
+          {% else %}
+            NO RUNS YET
+          {% endif %}
+        </strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Latest Run Time</span>
+        <strong>
+          {% if summary.latest_run %}
+            {{ summary.latest_run.started_at.strftime("%Y-%m-%d %H:%M UTC") }}
+          {% else %}
+            N/A
+          {% endif %}
+        </strong>
+      </article>
+    </section>
+
+    <section class="summary-grid insight-grid">
+      <article class="summary-card">
+        <span class="summary-label">Average Price</span>
+        <strong>
+          {% if summary.average_price is not none %}
+            {{ "${:,.2f}".format(summary.average_price) }}
+          {% else %}
+            N/A
+          {% endif %}
+        </strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Price Range</span>
+        <strong>
+          {% if summary.minimum_price is not none and summary.maximum_price is not none %}
+            {{ "${:,.2f}".format(summary.minimum_price) }} - {{ "${:,.2f}".format(summary.maximum_price) }}
+          {% else %}
+            N/A
+          {% endif %}
+        </strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">In Stock</span>
+        <strong>{{ summary.in_stock_products }} / {{ summary.total_products }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Average Lead Time</span>
+        <strong>
+          {% if summary.average_lead_time is not none %}
+            {{ "{:.1f}".format(summary.average_lead_time) }} days
+          {% else %}
+            N/A
+          {% endif %}
+        </strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Preview-Derived</span>
+        <strong>{{ summary.preview_products }}</strong>
+      </article>
+    </section>
+
+    <section class="summary-grid business-grid">
+      <article class="summary-card emphasis-card">
+        <span class="summary-label">Catalog Value</span>
+        <strong>{{ "${:,.2f}".format(business_overview.catalog_value) }}</strong>
+        <p>Current observed spend across the tracked assortment.</p>
+      </article>
+      <article class="summary-card emphasis-card savings-card">
+        <span class="summary-label">Savings Opportunity</span>
+        <strong>{{ "${:,.2f}".format(business_overview.potential_savings) }}</strong>
+        <p>{{ "{:.1f}%".format(business_overview.discount_coverage_pct) }} of priced products are below original list.</p>
+      </article>
+      <article class="summary-card emphasis-card">
+        <span class="summary-label">Stock Coverage</span>
+        <strong>{{ "{:.1f}%".format(business_overview.stock_coverage_pct) }}</strong>
+        <p>Share of products currently marked in stock.</p>
+      </article>
+      <article class="summary-card emphasis-card risk-card">
+        <span class="summary-label">Long Lead Exposure</span>
+        <strong>{{ business_overview.long_lead_products }}</strong>
+        <p>{{ "{:.1f}%".format(business_overview.long_lead_share_pct) }} of catalog shows lead times of 7+ days.</p>
+      </article>
+    </section>
+
+    <section class="panel spotlight-panel">
+      <div class="panel-header">
+        <h2>Executive Brief</h2>
+        <p>Analyst-style takeaways a buyer or operations team can act on immediately.</p>
+      </div>
+      <div class="story-grid">
+        {% for item in business_insight_cards %}
+          <article class="story-card">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.body }}</p>
+          </article>
+        {% else %}
+          <article class="story-card">
+            <h3>Awaiting Data</h3>
+            <p>Actionable insight cards will appear once catalog data is available.</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="risk" class="section-intro">
+      <p class="section-kicker">Risk</p>
+      <h2>Supply Risk And Coverage</h2>
+      <p>Monitor stock coverage and fulfillment delays so teams can prioritize categories with the highest exposure.</p>
+    </section>
+
+    <section class="dual-grid charts-grid">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Category Stock Coverage</h2>
+          <p>Which segments look healthiest from a near-term fulfillment perspective.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in category_stock_coverage %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <span class="bar-label">{{ item.label }}</span>
+                <span class="bar-value">{{ "{:.1f}%".format(item.stock_rate_pct) }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill coverage-fill" style="width: {{ item.width_pct }}%"></div>
+              </div>
+              <span class="bar-note">{{ item.count }} tracked products</span>
+            </div>
+          {% else %}
+            <p class="empty-state">Category stock coverage will appear once product records are available.</p>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Lead Time Exposure</h2>
+          <p>How supplier fulfillment timing is distributed across the current assortment.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in lead_time_distribution %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <span class="bar-label">{{ item.label }}</span>
+                <span class="bar-value">{{ item.count }} products</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill warning-fill" style="width: {{ item.width_pct }}%"></div>
+              </div>
+              <span class="bar-note">{{ "{:.1f}%".format(item.share_pct) }} of products with lead-time data</span>
+            </div>
+          {% else %}
+            <p class="empty-state">Lead-time exposure will appear once shipping estimates are captured.</p>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="panel benchmark-panel">
+      <div class="panel-header">
+        <h2>Category Benchmark Table</h2>
+        <p>Compare category scale, average price, stock coverage, and savings potential in one view.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Products</th>
+              <th>Avg Price</th>
+              <th>Stock Coverage</th>
+              <th>Avg Lead Time</th>
+              <th>Savings Opportunity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in category_benchmarks %}
+              <tr>
+                <td>{{ row.category }}</td>
+                <td>{{ row.product_count }}</td>
+                <td>{{ "${:,.2f}".format(row.average_price) if row.average_price is not none else "N/A" }}</td>
+                <td>{{ "{:.1f}%".format(row.stock_rate_pct) }}</td>
+                <td>{{ "{:.1f} days".format(row.average_lead_time) if row.average_lead_time is not none else "N/A" }}</td>
+                <td>{{ "${:,.2f}".format(row.savings_opportunity) }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6" class="empty-state">Category benchmarks will appear once data is available.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="catalog" class="section-intro">
+      <p class="section-kicker">Catalog</p>
+      <h2>Catalog Explorer</h2>
+      <p>Filter the live assortment and inspect current price, availability, and recent movement at the product level.</p>
+    </section>
+
+    <section class="panel catalog-panel">
+      <div class="panel-header">
+        <h2>Product Catalog</h2>
+        <p>{{ products_total }} cleaned records available for filtering and export through the API.</p>
+      </div>
+      <form method="get" class="filters">
+        <label>
+          <span>Category</span>
+          <select name="category">
+            <option value="">All categories</option>
+            {% for option in filters.categories %}
+              <option value="{{ option }}" {% if selected_filters.category == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Brand</span>
+          <select name="brand">
+            <option value="">All brands</option>
+            {% for option in filters.brands %}
+              <option value="{{ option }}" {% if selected_filters.brand == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span>Availability</span>
+          <select name="availability">
+            <option value="">All statuses</option>
+            {% for option in filters.availabilities %}
+              <option value="{{ option }}" {% if selected_filters.availability == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="filters-actions">
+          <button type="submit">Apply Filters</button>
+          <a href="/" class="ghost-button">Reset</a>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Brand</th>
+              <th>Category</th>
+              <th>Current Price</th>
+              <th>Latest Change</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td>
+                  <a href="{{ product.canonical_link }}" target="_blank" rel="noreferrer">{{ product.item_desc }}</a>
+                  {% if product.is_partial_preview %}
+                    <span class="badge caution">Preview</span>
+                  {% endif %}
+                </td>
+                <td>{{ product.brand or "Unknown" }}</td>
+                <td>{{ product.source_category_name }}</td>
+                <td>{{ "${:,.2f}".format(product.latest_price) if product.latest_price is not none else "N/A" }}</td>
+                <td>
+                  {% if product.latest_price_delta is not none %}
+                    <span class="{% if product.latest_price_delta < 0 %}drop{% elif product.latest_price_delta > 0 %}rise{% endif %}">
+                      {{ "${:,.2f}".format(product.latest_price_delta) }}
+                      {% if product.latest_price_delta_pct is not none %}
+                        ({{ "{:.2f}%".format(product.latest_price_delta_pct) }})
+                      {% endif %}
+                    </span>
+                  {% else %}
+                    N/A
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="availability-pill">
+                    {{ product.latest_availability or "Unknown" }}
+                  </span>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6" class="empty-state">No products match the current filters yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pricing" class="section-intro">
+      <p class="section-kicker">Pricing</p>
+      <h2>Price Signals And Opportunities</h2>
+      <p>Spot where pricing is clustering, where discounts are largest, and how the feed is evolving over time.</p>
+    </section>
+
+    <section class="dual-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Recent Price Drops</h2>
+          <p>Biggest downward movements over the last 30 days.</p>
+        </div>
+        <ul class="compact-list">
+          {% for drop in price_drops %}
+            <li>
+              <a href="{{ drop.canonical_link }}" target="_blank" rel="noreferrer">{{ drop.item_desc }}</a>
+              <span>{{ "${:,.2f}".format(drop.price) if drop.price is not none else "N/A" }}</span>
+              <strong class="drop">{{ "{:.2f}%".format(drop.price_delta_pct) }}</strong>
+            </li>
+          {% else %}
+            <li class="empty-state">Price drop signals will appear after at least two successful runs.</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Pipeline Runs</h2>
+          <p>Operational history for the ingestion and normalization workflow.</p>
+        </div>
+        <ul class="compact-list runs">
+          {% for run in pipeline_runs %}
+            <li>
+              <span class="run-status {{ run.status }}">{{ run.status|upper }}</span>
+              <span>{{ run.records_seen }} records</span>
+              <span>{{ run.started_at.strftime("%Y-%m-%d %H:%M UTC") }}</span>
+            </li>
+          {% else %}
+            <li class="empty-state">No pipeline runs have been recorded yet.</li>
+          {% endfor %}
+        </ul>
+      </article>
+    </section>
+
+    <section class="dual-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Brand Mix</h2>
+          <p>Most represented brands in the current tracked catalog.</p>
+        </div>
+        <ul class="compact-list insights">
+          {% for item in brand_insights %}
+            <li>
+              <span>{{ item.label }}</span>
+              <strong>{{ item.count }}</strong>
+            </li>
+          {% else %}
+            <li class="empty-state">Brand mix will populate as soon as branded records are available.</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Availability Mix</h2>
+          <p>Current stock distribution across the tracked products.</p>
+        </div>
+        <ul class="compact-list insights">
+          {% for item in availability_insights %}
+            <li>
+              <span>{{ item.label }}</span>
+              <strong>{{ item.count }}</strong>
+            </li>
+          {% else %}
+            <li class="empty-state">Availability insights will appear once stock states are captured.</li>
+          {% endfor %}
+        </ul>
+      </article>
+    </section>
+
+    <section class="dual-grid charts-grid">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Price Distribution</h2>
+          <p>How the active catalog clusters across price bands.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in price_histogram %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <span class="bar-label">{{ item.label }}</span>
+                <span class="bar-value">{{ item.count }} products</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill steel-fill" style="width: {{ item.width_pct }}%"></div>
+              </div>
+              <span class="bar-note">{{ "{:.1f}%".format(item.share_pct) }} of priced catalog</span>
+            </div>
+          {% else %}
+            <p class="empty-state">Price distribution will appear once priced products are available.</p>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Run Volume Trend</h2>
+          <p>Records captured on the most recent pipeline executions.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in run_volume_history %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <span class="bar-label">{{ item.label }}</span>
+                <span class="bar-value">{{ item.count }} records</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill status-{{ item.status }}" style="width: {{ item.width_pct }}%"></div>
+              </div>
+              <span class="bar-note">Run status: {{ item.status|upper }}</span>
+            </div>
+          {% else %}
+            <p class="empty-state">Run-volume history will populate after pipeline executions are recorded.</p>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="dual-grid charts-grid">
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Top Priced Products</h2>
+          <p>The premium end of the catalog, ranked by current observed price.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in top_priced_products %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <div>
+                  <span class="bar-label strong-label">{{ item.label }}</span>
+                  <span class="bar-sub-label">{{ item.sub_label }}</span>
+                </div>
+                <span class="bar-value">{{ "${:,.2f}".format(item.value) }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill premium-fill" style="width: {{ item.width_pct }}%"></div>
+              </div>
+            </div>
+          {% else %}
+            <p class="empty-state">Top-priced products will appear once catalog prices are available.</p>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <h2>Best Savings Graph</h2>
+          <p>Largest observed gap between current price and original list price.</p>
+        </div>
+        <div class="bar-chart">
+          {% for item in discount_opportunities %}
+            <div class="bar-row">
+              <div class="bar-header">
+                <div>
+                  <span class="bar-label strong-label">{{ item.label }}</span>
+                  <span class="bar-sub-label">{{ item.sub_label }}</span>
+                </div>
+                <span class="bar-value">
+                  Save {{ "${:,.2f}".format(item.value) }}
+                  <span class="bar-inline-note">({{ "{:.1f}%".format(item.value_pct) }})</span>
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill savings-fill" style="width: {{ item.width_pct }}%"></div>
+              </div>
+            </div>
+          {% else %}
+            <p class="empty-state">Savings opportunities will appear when original prices exceed current prices.</p>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Top Product Groups</h2>
+        <p>Most common commercial seating segments in the tracked source feed.</p>
+      </div>
+      <ul class="compact-list insights">
+        {% for item in product_group_insights %}
+          <li>
+            <span>{{ item.label }}</span>
+            <strong>{{ item.count }}</strong>
+          </li>
+        {% else %}
+          <li class="empty-state">Product group insights will appear once grouped records are available.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
